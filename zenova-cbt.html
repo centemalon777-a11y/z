@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zenova CBT — Mega Competition 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:       #0d1b3e;
+    --navy-mid:   #162554;
+    --navy-light: #1e3a8a;
+    --blue:       #2563eb;
+    --blue-soft:  #3b82f6;
+    --blue-pale:  #dbeafe;
+    --accent:     #60a5fa;
+    --white:      #ffffff;
+    --off-white:  #f8faff;
+    --gray-50:    #f1f5f9;
+    --gray-100:   #e2e8f0;
+    --gray-300:   #94a3b8;
+    --gray-500:   #64748b;
+    --gray-700:   #334155;
+    --green:      #10b981;
+    --amber:      #f59e0b;
+    --red:        #ef4444;
+    --nav-h:      64px;
+    --sidebar-w:  260px;
+    --radius:     12px;
+    --shadow-sm:  0 1px 3px rgba(13,27,62,.08), 0 1px 2px rgba(13,27,62,.06);
+    --shadow-md:  0 4px 16px rgba(13,27,62,.10), 0 2px 6px rgba(13,27,62,.07);
+    --shadow-lg:  0 10px 40px rgba(13,27,62,.14), 0 4px 12px rgba(13,27,62,.08);
+  }
+
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--navy); overflow-x: hidden; }
+
+  /* ── SPLASH / INSTRUCTIONS ─────────────────────────────────── */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 60%, #1a2f6b 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .splash-card {
+    background: var(--white); border-radius: 20px; max-width: 640px; width: 100%;
+    padding: 44px 48px; box-shadow: var(--shadow-lg);
+    animation: slideUp .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:none; } }
+
+  .splash-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .splash-logo-icon { width: 44px; height: 44px; }
+  .splash-logo-text { font-size: 26px; font-weight: 700; color: var(--navy); letter-spacing: -.5px; }
+  .splash-logo-text span { color: var(--blue); }
+
+  .splash-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-pale); color: var(--blue); font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; letter-spacing: .3px;
+  }
+  .splash-title { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 6px; line-height: 1.3; }
+  .splash-sub { font-size: 14px; color: var(--gray-500); margin-bottom: 28px; }
+
+  .splash-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+  .meta-item {
+    background: var(--off-white); border-radius: 10px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .meta-icon { font-size: 18px; }
+  .meta-label { font-size: 11px; color: var(--gray-500); font-weight: 500; }
+  .meta-val   { font-size: 13px; color: var(--navy); font-weight: 700; }
+
+  .splash-divider { border: none; border-top: 1px solid var(--gray-100); margin: 0 0 24px; }
+
+  .splash-instruct { margin-bottom: 32px; }
+  .splash-instruct h3 { font-size: 13px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 14px; }
+  .instruct-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .instruct-list li { font-size: 13.5px; color: var(--gray-700); display: flex; align-items: flex-start; gap: 8px; }
+  .instruct-list li::before { content: ''; flex-shrink: 0; margin-top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+  .btn-start {
+    width: 100%; padding: 15px; background: var(--navy); color: var(--white);
+    border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; letter-spacing: .3px;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(13,27,62,.25);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-start:hover { background: var(--navy-light); box-shadow: 0 6px 24px rgba(37,99,235,.35); transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ── TOP NAV ─────────────────────────────────────────────────── */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+  #app.visible { display: flex; }
+
+  nav {
+    height: var(--nav-h); background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(13,27,62,.3);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo svg { width: 34px; height: 34px; }
+  .nav-logo-text { font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: -.3px; }
+  .nav-logo-text span { color: var(--accent); }
+
+  .nav-center { display: flex; align-items: center; gap: 20px; }
+  .nav-subject {
+    background: rgba(255,255,255,.1); color: var(--white);
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-subject .dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; }
+  .nav-progress { color: rgba(255,255,255,.7); font-size: 13px; font-weight: 500; }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .timer-box {
+    background: rgba(255,255,255,.1); border-radius: 10px;
+    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,.15);
+  }
+  .timer-label { font-size: 11px; color: rgba(255,255,255,.6); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  .timer-value { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--white); letter-spacing: 1px; }
+  .timer-value.warning { color: var(--amber); }
+  .timer-value.danger  { color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+  /* ── MAIN LAYOUT ─────────────────────────────────────────────── */
+  .main-wrap { display: flex; flex: 1; gap: 0; }
+
+  /* ── QUESTION AREA ───────────────────────────────────────────── */
+  .question-col {
+    flex: 1; padding: 28px 28px 28px 28px;
+    display: flex; flex-direction: column; gap: 20px; min-width: 0;
+  }
+
+  /* subject tabs */
+  .subject-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .sub-tab {
+    padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--gray-100); color: var(--gray-500);
+    background: var(--white); transition: all .18s;
+  }
+  .sub-tab.active {
+    background: var(--navy); color: var(--white); border-color: var(--navy);
+  }
+  .sub-tab.done {
+    background: var(--blue-pale); color: var(--blue); border-color: var(--blue-pale);
+  }
+
+  /* question card */
+  .q-card {
+    background: var(--white); border-radius: var(--radius); padding: 32px 36px;
+    box-shadow: var(--shadow-md); border: 1px solid var(--gray-100);
+    flex: 1;
+  }
+  .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .q-badge {
+    background: var(--blue-pale); color: var(--blue); font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 100px;
+  }
+  .q-count { font-size: 13px; color: var(--gray-500); font-weight: 500; }
+  .q-text {
+    font-size: 17px; font-weight: 500; color: var(--navy); line-height: 1.65;
+    margin-bottom: 30px;
+  }
+
+  /* options */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; border-radius: 10px;
+    border: 1.5px solid var(--gray-100); background: var(--white);
+    cursor: pointer; transition: all .18s; user-select: none;
+    position: relative;
+  }
+  .option:hover { border-color: var(--blue-soft); background: #f0f7ff; }
+  .option.selected { border-color: var(--navy); background: var(--blue-pale); }
+  .option.selected .opt-letter { background: var(--navy); color: var(--white); }
+  .option input[type=radio] { display: none; }
+  .opt-letter {
+    width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+    background: var(--gray-50); color: var(--navy); font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .18s;
+  }
+  .opt-text { font-size: 15px; color: var(--navy); font-weight: 400; line-height: 1.4; }
+  .opt-check {
+    margin-left: auto; width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--gray-300); flex-shrink: 0; transition: all .18s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .option.selected .opt-check {
+    background: var(--navy); border-color: var(--navy);
+  }
+  .option.selected .opt-check::after { content: ''; width: 8px; height: 8px; background: white; border-radius: 50%; }
+
+  /* nav buttons */
+  .q-actions { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+  .btn {
+    padding: 11px 24px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; border: none;
+    transition: all .18s; display: flex; align-items: center; gap: 7px;
+    letter-spacing: .2px;
+  }
+  .btn-prev { background: var(--white); color: var(--navy); border: 1.5px solid var(--gray-100); }
+  .btn-prev:hover { border-color: var(--navy); background: var(--off-white); }
+  .btn-next { background: var(--navy); color: var(--white); box-shadow: 0 4px 12px rgba(13,27,62,.2); }
+  .btn-next:hover { background: var(--navy-light); box-shadow: 0 6px 18px rgba(37,99,235,.3); transform: translateY(-1px); }
+  .btn-next:active, .btn-prev:active { transform: translateY(0); }
+  .btn-submit { background: var(--red); color: var(--white); margin-left: auto; box-shadow: 0 4px 12px rgba(239,68,68,.25); }
+  .btn-submit:hover { background: #dc2626; box-shadow: 0 6px 18px rgba(239,68,68,.4); transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--white);
+    border-left: 1px solid var(--gray-100); padding: 24px 18px;
+    display: flex; flex-direction: column; gap: 20px;
+    overflow-y: auto; flex-shrink: 0;
+  }
+
+  .sidebar-section h3 {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--gray-500); margin-bottom: 12px;
+  }
+
+  /* legend */
+  .legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-700); font-weight: 500; }
+  .legend-dot {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .legend-dot.answered  { background: var(--navy); color: var(--white); }
+  .legend-dot.current   { background: var(--blue-soft); color: var(--white); }
+  .legend-dot.unanswered{ background: var(--gray-100); color: var(--gray-500); border: 1.5px solid var(--gray-200); }
+
+  /* progress bar */
+  .progress-wrap { background: var(--gray-100); border-radius: 100px; height: 6px; overflow: hidden; }
+  .progress-bar  { height: 100%; background: linear-gradient(90deg, var(--navy), var(--blue-soft)); border-radius: 100px; transition: width .4s; }
+  .progress-txt  { font-size: 12px; color: var(--gray-500); margin-top: 6px; font-weight: 500; }
+
+  /* palette grid */
+  .palette-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+  }
+  .pal-num {
+    aspect-ratio: 1; border-radius: 6px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all .15s; border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pal-num.unanswered { background: var(--gray-100); color: var(--gray-500); }
+  .pal-num.answered   { background: var(--navy); color: var(--white); }
+  .pal-num.current    { background: var(--blue-soft); color: var(--white); box-shadow: 0 0 0 2.5px var(--blue-pale); }
+  .pal-num:hover:not(.current) { opacity: .75; transform: scale(1.08); }
+
+  /* score summary (post-submit) */
+  #score-screen {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 60%, #1a2f6b 100%);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #score-screen.show { display: flex; }
+  .score-card {
+    background: var(--white); border-radius: 20px; max-width: 520px; width: 100%;
+    padding: 48px; box-shadow: var(--shadow-lg); text-align: center;
+    animation: slideUp .5s both;
+  }
+  .score-icon { font-size: 52px; margin-bottom: 16px; }
+  .score-title { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .score-sub { font-size: 14px; color: var(--gray-500); margin-bottom: 36px; }
+  .score-stats {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 36px;
+  }
+  .stat-box { background: var(--off-white); border-radius: 12px; padding: 18px 12px; }
+  .stat-val  { font-size: 28px; font-weight: 800; color: var(--navy); }
+  .stat-lbl  { font-size: 11px; color: var(--gray-500); font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .btn-home  { width: 100%; padding: 14px; background: var(--navy); color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; font-family: 'DM Sans',sans-serif; cursor: pointer; }
+
+  /* ── MODAL ───────────────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(13,27,62,.55);
+    z-index: 8888; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--white); border-radius: 18px; padding: 40px 40px 32px;
+    max-width: 420px; width: 90%; box-shadow: var(--shadow-lg);
+    animation: slideUp .35s both;
+  }
+  .modal-icon { font-size: 38px; margin-bottom: 14px; }
+  .modal-title { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .modal-msg { font-size: 14px; color: var(--gray-500); line-height: 1.6; margin-bottom: 28px; }
+  .modal-stats { display: flex; gap: 10px; margin-bottom: 28px; }
+  .modal-stat { flex: 1; background: var(--off-white); border-radius: 10px; padding: 14px 12px; text-align: center; }
+  .modal-stat .val { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .modal-stat .lbl { font-size: 11px; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-top: 3px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-modal-cancel { flex: 1; padding: 12px; background: var(--white); border: 1.5px solid var(--gray-100); color: var(--navy); border-radius: 10px; font-size: 14px; font-weight: 700; font-family: 'DM Sans',sans-serif; cursor: pointer; }
+  .btn-modal-cancel:hover { border-color: var(--navy); }
+  .btn-modal-confirm { flex: 1; padding: 12px; background: var(--red); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; font-family: 'DM Sans',sans-serif; cursor: pointer; }
+  .btn-modal-confirm:hover { background: #dc2626; }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .question-col { padding: 16px; }
+    .q-card { padding: 20px; }
+    .nav-center { display: none; }
+    .timer-label { display: none; }
+    .splash-card { padding: 28px 24px; }
+    .splash-meta { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH SCREEN ──────────────────────────────────────── -->
+<div id="splash">
+  <div class="splash-card">
+    <div class="splash-logo">
+      <!-- Zenova Logo SVG -->
+      <svg class="splash-logo-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="44" height="44" rx="10" fill="#0d1b3e"/>
+        <path d="M10 32L20.5 16H10V12H34V14L23.5 30H34V34H10V32Z" fill="white"/>
+        <circle cx="34" cy="12" r="4" fill="#3b82f6"/>
+      </svg>
+      <div class="splash-logo-text">Zen<span>ova</span></div>
+    </div>
+
+    <div class="splash-badge">🏆 Official CBT Platform</div>
+    <div class="splash-title">Zenova Mega CBT Competition 2027</div>
+    <div class="splash-sub">Welcome! Read these instructions carefully before you begin.</div>
+
+    <div class="splash-meta">
+      <div class="meta-item">
+        <div class="meta-icon">📅</div>
+        <div>
+          <div class="meta-label">Date</div>
+          <div class="meta-val">April 10, 2027</div>
+        </div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-icon">⏰</div>
+        <div>
+          <div class="meta-label">Duration</div>
+          <div class="meta-val">2 Hours</div>
+        </div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-icon">📚</div>
+        <div>
+          <div class="meta-label">Subjects</div>
+          <div class="meta-val">4 Subjects</div>
+        </div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-icon">📝</div>
+        <div>
+          <div class="meta-label">Total Questions</div>
+          <div class="meta-val">180 Questions</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="splash-divider"/>
+
+    <div class="splash-instruct">
+      <h3>📌 Exam Instructions</h3>
+      <ul class="instruct-list">
+        <li>English Language is compulsory for all candidates.</li>
+        <li>Do not refresh the page during the examination.</li>
+        <li>Ensure your internet connection is stable.</li>
+        <li>Each question carries equal marks.</li>
+        <li>Select the best answer for each question.</li>
+        <li>Use the question palette on the right to navigate freely.</li>
+        <li>Your exam will automatically submit when the timer ends.</li>
+      </ul>
+    </div>
+
+    <button class="btn-start" onclick="startExam()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Begin Examination
+    </button>
+  </div>
+</div>
+
+<!-- ── MAIN APP ────────────────────────────────────────────── -->
+<div id="app">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="44" height="44" rx="10" fill="rgba(255,255,255,0.15)"/>
+        <path d="M10 32L20.5 16H10V12H34V14L23.5 30H34V34H10V32Z" fill="white"/>
+        <circle cx="34" cy="12" r="4" fill="#60a5fa"/>
+      </svg>
+      <div class="nav-logo-text">Zen<span>ova</span></div>
+    </div>
+    <div class="nav-center">
+      <div class="nav-subject">
+        <div class="dot"></div>
+        <span id="nav-subject-label">English Language</span>
+      </div>
+      <div class="nav-progress" id="nav-progress">Question 1 of 45</div>
+    </div>
+    <div class="nav-right">
+      <div class="timer-box">
+        <div>
+          <div class="timer-label">Time Remaining</div>
+          <div class="timer-value" id="timer">02:00:00</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <!-- QUESTION COLUMN -->
+    <div class="question-col">
+
+      <!-- Subject Tabs -->
+      <div class="subject-tabs" id="subject-tabs">
+        <button class="sub-tab active" onclick="switchSubject(0)">English Language</button>
+        <button class="sub-tab" onclick="switchSubject(1)">Mathematics</button>
+        <button class="sub-tab" onclick="switchSubject(2)">Physics</button>
+        <button class="sub-tab" onclick="switchSubject(3)">Chemistry</button>
+        <button class="sub-tab" onclick="switchSubject(4)">Biology</button>
+      </div>
+
+      <!-- Question Card -->
+      <div class="q-card">
+        <div class="q-meta">
+          <div class="q-badge" id="q-badge">English Language</div>
+          <div class="q-count" id="q-count">Question 1 of 45</div>
+        </div>
+        <div class="q-text" id="q-text">Loading question...</div>
+        <div class="options" id="options-list"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="q-actions">
+        <button class="btn btn-prev" onclick="prevQ()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Previous
+        </button>
+        <button class="btn btn-next" onclick="nextQ()">
+          Next
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="btn btn-submit" onclick="openModal()">
+          Submit Exam
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Progress -->
+      <div class="sidebar-section">
+        <h3>Overall Progress</h3>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="prog-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-txt" id="prog-txt">0 of 180 answered</div>
+      </div>
+
+      <!-- Legend -->
+      <div class="sidebar-section">
+        <h3>Legend</h3>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot answered">✓</div> Answered</div>
+          <div class="legend-item"><div class="legend-dot current">→</div> Current</div>
+          <div class="legend-item"><div class="legend-dot unanswered"></div> Unanswered</div>
+        </div>
+      </div>
+
+      <!-- Palette -->
+      <div class="sidebar-section" style="flex:1">
+        <h3>Question Palette</h3>
+        <div class="palette-grid" id="palette"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── SUBMIT MODAL ────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">Submit Examination?</div>
+    <div class="modal-msg">You are about to submit your exam. Please review your answers before proceeding.</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="val" id="m-answered">0</div><div class="lbl">Answered</div></div>
+      <div class="modal-stat"><div class="val" id="m-unanswered">180</div><div class="lbl">Unanswered</div></div>
+      <div class="modal-stat"><div class="val" id="m-total">180</div><div class="lbl">Total</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal()">Review Answers</button>
+      <button class="btn-modal-confirm" onclick="submitExam()">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCORE SCREEN ────────────────────────────────────────── -->
+<div id="score-screen">
+  <div class="score-card">
+    <div class="score-icon">🎓</div>
+    <div class="score-title">Exam Submitted!</div>
+    <div class="score-sub">Your responses have been recorded. Here's your summary.</div>
+    <div class="score-stats">
+      <div class="stat-box"><div class="stat-val" id="sc-answered">0</div><div class="stat-lbl">Answered</div></div>
+      <div class="stat-box"><div class="stat-val" id="sc-unanswered">0</div><div class="stat-lbl">Unanswered</div></div>
+      <div class="stat-box"><div class="stat-val" id="sc-total">180</div><div class="stat-lbl">Total Qs</div></div>
+    </div>
+    <button class="btn-home" onclick="location.reload()">Return to Home</button>
+  </div>
+</div>
+
+<script>
+/* ── DATA ──────────────────────────────────────────────────── */
+const SUBJECTS = [
+  { name: "English Language", count: 40 },
+  { name: "Mathematics",      count: 40 },
+  { name: "Physics",          count: 35 },
+  { name: "Chemistry",        count: 35 },
+  { name: "Biology",          count: 30 },
+];
+
+const QUESTIONS_DATA = {
+  "English Language": [
+    { q:"Which of the following sentences is grammatically correct?", opts:["He don't like coffee.","She doesn't likes coffee.","They doesn't like coffee.","We don't like coffee."], ans:3 },
+    { q:"Choose the word that is closest in meaning to 'BENEVOLENT'.", opts:["Cruel","Kind","Indifferent","Hostile"], ans:1 },
+    { q:"Identify the figure of speech in: 'The wind howled through the trees at night.'", opts:["Metaphor","Simile","Personification","Hyperbole"], ans:2 },
+    { q:"Choose the correct spelling.", opts:["Accomodate","Accommodate","Acommodate","Acomodate"], ans:1 },
+    { q:"What is the capital city of Nigeria?", opts:["Kano","Lagos","Abuja","Ibadan"], ans:2 },
+    { q:"Select the antonym of 'VERBOSE'.", opts:["Talkative","Wordy","Concise","Loquacious"], ans:2 },
+    { q:"Which sentence uses a semicolon correctly?", opts:["I went to the store; and bought milk.","She loves reading; she owns 500 books.","He ran fast; because he was late.","They played; in the garden all day."], ans:1 },
+    { q:"The plural of 'criterion' is:", opts:["Criterions","Criteria","Criterias","Criteriae"], ans:1 },
+    { q:"Choose the correct form: 'Neither the boys nor the teacher ___ present.'", opts:["were","are","is","have been"], ans:2 },
+    { q:"Identify the indirect object: 'She gave her brother a gift.'", opts:["She","her brother","a gift","gave"], ans:1 },
+  ],
+  "Mathematics": [
+    { q:"Evaluate: log₂(64)", opts:["4","5","6","8"], ans:2 },
+    { q:"What is the derivative of f(x) = 3x² + 5x − 2?", opts:["6x + 5","3x + 5","6x − 5","3x² + 5"], ans:0 },
+    { q:"Find the sum of the first 10 terms of the AP: 2, 5, 8, …", opts:["155","145","135","165"], ans:1 },
+    { q:"Solve for x: 2x + 7 = 19", opts:["x = 5","x = 6","x = 7","x = 8"], ans:1 },
+    { q:"If P(A) = 0.4 and P(B) = 0.3, and A and B are independent, find P(A∩B).", opts:["0.12","0.70","0.07","0.30"], ans:0 },
+    { q:"What is the area of a circle with radius 7 cm? (π ≈ 22/7)", opts:["154 cm²","144 cm²","174 cm²","164 cm²"], ans:0 },
+    { q:"Factorise: x² − 5x + 6", opts:["(x−2)(x−3)","(x+2)(x+3)","(x−1)(x−6)","(x+1)(x−6)"], ans:0 },
+    { q:"Convert 0.375 to a fraction in its simplest form.", opts:["3/8","1/4","5/8","3/4"], ans:0 },
+    { q:"The LCM of 12 and 18 is:", opts:["36","24","72","54"], ans:0 },
+    { q:"If sin θ = 3/5, find cos θ.", opts:["4/5","3/4","5/3","5/4"], ans:0 },
+  ],
+  "Physics": [
+    { q:"What is the SI unit of electric potential?", opts:["Ampere","Ohm","Volt","Watt"], ans:2 },
+    { q:"A body of mass 5 kg is acted upon by a force of 20 N. Find its acceleration.", opts:["2 m/s²","4 m/s²","100 m/s²","0.25 m/s²"], ans:1 },
+    { q:"Which of these is a scalar quantity?", opts:["Velocity","Displacement","Temperature","Force"], ans:2 },
+    { q:"What is the speed of light in a vacuum?", opts:["3×10⁸ m/s","3×10⁶ m/s","3×10¹⁰ m/s","3×10⁴ m/s"], ans:0 },
+    { q:"The phenomenon of light bending when passing from one medium to another is called:", opts:["Reflection","Refraction","Diffraction","Polarisation"], ans:1 },
+    { q:"Ohm's law states that V = IR. If V = 12V and R = 4Ω, find I.", opts:["3 A","48 A","0.33 A","8 A"], ans:0 },
+    { q:"Which particle has no charge?", opts:["Proton","Neutron","Electron","Alpha particle"], ans:1 },
+    { q:"The unit of frequency is:", opts:["Metre","Newton","Hertz","Joule"], ans:2 },
+    { q:"Work done = Force × Distance. What is the work done if F = 50 N and d = 10 m?", opts:["5 J","500 J","0.5 J","5000 J"], ans:1 },
+    { q:"Which law states that the pressure of a gas is inversely proportional to its volume at constant temperature?", opts:["Charles' Law","Avogadro's Law","Boyle's Law","Newton's Law"], ans:2 },
+  ],
+  "Chemistry": [
+    { q:"What is the atomic number of carbon?", opts:["6","12","8","14"], ans:0 },
+    { q:"Which gas is produced when dilute HCl reacts with zinc?", opts:["Oxygen","Carbon dioxide","Hydrogen","Chlorine"], ans:2 },
+    { q:"What is the pH of a neutral solution at 25°C?", opts:["0","7","14","10"], ans:1 },
+    { q:"The process by which plants make food using sunlight is called:", opts:["Respiration","Photosynthesis","Transpiration","Germination"], ans:1 },
+    { q:"Which of the following is a noble gas?", opts:["Fluorine","Nitrogen","Argon","Chlorine"], ans:2 },
+    { q:"What is the chemical formula of water?", opts:["H₂O₂","HO₂","H₂O","H₃O"], ans:2 },
+    { q:"The number of moles in 18 g of water is: (Molar mass of H₂O = 18 g/mol)", opts:["0.5 mol","2 mol","1 mol","18 mol"], ans:2 },
+    { q:"In a redox reaction, the species that loses electrons is:", opts:["Reduced","Oxidised","Neutral","Precipitated"], ans:1 },
+    { q:"Which of the following is an example of a covalent compound?", opts:["NaCl","KBr","CH₄","CaCl₂"], ans:2 },
+    { q:"The periodic table was arranged by:", opts:["John Dalton","Dmitri Mendeleev","Antoine Lavoisier","Robert Boyle"], ans:1 },
+  ],
+  "Biology": [
+    { q:"What is the powerhouse of the cell?", opts:["Nucleus","Ribosome","Mitochondria","Chloroplast"], ans:2 },
+    { q:"The process of cell division producing two identical daughter cells is:", opts:["Meiosis","Binary fission","Mitosis","Budding"], ans:2 },
+    { q:"Which blood group is the universal donor?", opts:["AB","A","B","O"], ans:3 },
+    { q:"The basic unit of life is:", opts:["Tissue","Organ","Cell","Organism"], ans:2 },
+    { q:"Which of the following is NOT a function of the liver?", opts:["Detoxification","Bile production","Insulin production","Protein synthesis"], ans:2 },
+    { q:"Photosynthesis occurs in which part of the plant cell?", opts:["Mitochondria","Nucleus","Chloroplast","Cell wall"], ans:2 },
+    { q:"What is the normal human body temperature in Celsius?", opts:["35°C","36°C","37°C","38°C"], ans:2 },
+    { q:"The study of fungi is called:", opts:["Botany","Mycology","Zoology","Entomology"], ans:1 },
+    { q:"Which vitamin is synthesised by the skin upon exposure to sunlight?", opts:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], ans:3 },
+    { q:"DNA stands for:", opts:["Deoxyribonucleic Acid","Diribonucleic Acid","Deoxyribose Acid","Dinuclear Acid"], ans:0 },
+  ],
+};
+
+/* Fill each subject to its count with placeholder questions */
+function buildExam() {
+  let exam = [];
+  SUBJECTS.forEach(subj => {
+    const pool = QUESTIONS_DATA[subj.name] || [];
+    for (let i = 0; i < subj.count; i++) {
+      if (i < pool.length) {
+        exam.push({ subject: subj.name, ...pool[i] });
+      } else {
+        const n = i + 1;
+        exam.push({
+          subject: subj.name,
+          q: `${subj.name} — Question ${n}: Sample exam question. Select the most appropriate answer from the options below.`,
+          opts: ["Option A is the first choice", "Option B is the second choice", "Option C is the third choice", "Option D is the fourth choice"],
+          ans: Math.floor(Math.random() * 4)
+        });
+      }
+    }
+  });
+  return exam;
+}
+
+/* ── STATE ─────────────────────────────────────────────────── */
+const exam  = buildExam();
+const answers = new Array(exam.length).fill(-1);
+let current    = 0;
+let activeSubj = 0;
+let timerSecs  = 7200;
+let timerInterval;
+
+/* ── HELPERS ───────────────────────────────────────────────── */
+function subjOffset(i) {
+  let o = 0;
+  for (let s = 0; s < i; s++) o += SUBJECTS[s].count;
+  return o;
+}
+function subjOf(idx) {
+  let o = 0;
+  for (let s = 0; s < SUBJECTS.length; s++) {
+    o += SUBJECTS[s].count;
+    if (idx < o) return s;
+  }
+  return SUBJECTS.length - 1;
+}
+
+/* ── RENDER ────────────────────────────────────────────────── */
+function render() {
+  const q = exam[current];
+  const subjIdx = subjOf(current);
+  const localNum = current - subjOffset(subjIdx) + 1;
+
+  // subject badge + count
+  document.getElementById('q-badge').textContent = q.subject;
+  document.getElementById('q-count').textContent = `Question ${localNum} of ${SUBJECTS[subjIdx].count}`;
+  document.getElementById('nav-subject-label').textContent = q.subject;
+  document.getElementById('nav-progress').textContent = `Question ${current+1} of ${exam.length}`;
+  document.getElementById('q-text').textContent = `${localNum}. ${q.q}`;
+
+  // options
+  const ol = document.getElementById('options-list');
+  ol.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[current] === i ? ' selected' : '');
+    div.onclick = () => selectAns(i);
+    div.innerHTML = `
+      <div class="opt-letter">${labels[i]}</div>
+      <div class="opt-text">${opt}</div>
+      <div class="opt-check"></div>`;
+    ol.appendChild(div);
+  });
+
+  // subject tabs
+  document.querySelectorAll('.sub-tab').forEach((t,i) => {
+    t.className = 'sub-tab' + (i === subjIdx ? ' active' : '');
+  });
+  activeSubj = subjIdx;
+
+  // palette
+  renderPalette();
+  updateProgress();
+}
+
+function renderPalette() {
+  const pg = document.getElementById('palette');
+  pg.innerHTML = '';
+  const offset = subjOffset(activeSubj);
+  const count  = SUBJECTS[activeSubj].count;
+  for (let i = 0; i < count; i++) {
+    const absIdx = offset + i;
+    const btn = document.createElement('button');
+    btn.className = 'pal-num ' +
+      (absIdx === current ? 'current' : answers[absIdx] !== -1 ? 'answered' : 'unanswered');
+    btn.textContent = i + 1;
+    btn.onclick = () => { current = absIdx; render(); };
+    pg.appendChild(btn);
+  }
+}
+
+function updateProgress() {
+  const done = answers.filter(a => a !== -1).length;
+  const pct  = Math.round(done / exam.length * 100);
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-txt').textContent = `${done} of ${exam.length} answered`;
+}
+
+/* ── ACTIONS ───────────────────────────────────────────────── */
+function selectAns(i) {
+  answers[current] = i;
+  render();
+}
+function nextQ() {
+  if (current < exam.length - 1) { current++; activeSubj = subjOf(current); render(); }
+}
+function prevQ() {
+  if (current > 0) { current--; activeSubj = subjOf(current); render(); }
+}
+function switchSubject(i) {
+  activeSubj = i;
+  current = subjOffset(i);
+  render();
+}
+
+/* ── TIMER ─────────────────────────────────────────────────── */
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timerSecs--;
+    const h = String(Math.floor(timerSecs/3600)).padStart(2,'0');
+    const m = String(Math.floor((timerSecs%3600)/60)).padStart(2,'0');
+    const s = String(timerSecs%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = `${h}:${m}:${s}`;
+    el.className = 'timer-value' +
+      (timerSecs <= 300 ? ' danger' : timerSecs <= 600 ? ' warning' : '');
+    if (timerSecs <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+/* ── MODAL / SUBMIT ────────────────────────────────────────── */
+function openModal() {
+  const done = answers.filter(a => a !== -1).length;
+  document.getElementById('m-answered').textContent   = done;
+  document.getElementById('m-unanswered').textContent = exam.length - done;
+  document.getElementById('m-total').textContent      = exam.length;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+function submitExam() {
+  clearInterval(timerInterval);
+  closeModal();
+  const done = answers.filter(a => a !== -1).length;
+  document.getElementById('sc-answered').textContent   = done;
+  document.getElementById('sc-unanswered').textContent = exam.length - done;
+  document.getElementById('sc-total').textContent      = exam.length;
+  document.getElementById('score-screen').classList.add('show');
+}
+
+/* ── START ─────────────────────────────────────────────────── */
+function startExam() {
+  document.getElementById('splash').style.display = 'none';
+  const app = document.getElementById('app');
+  app.classList.add('visible');
+  render();
+  startTimer();
+}
+</script>
+</body>
+</html>
